@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Crypto Trading Bot Dashboard</title>
+  <style>
+    body {
+      background-color: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    .card {
+      background-color: #222;
+      margin: 20px auto;
+      padding: 20px;
+      width: 320px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(255,255,255,0.1);
+    }
+    input {
+      padding: 8px;
+      border-radius: 5px;
+      border: none;
+    }
+    button {
+      padding: 8px 16px;
+      border-radius: 5px;
+      border: none;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background-color: #0056b3; }
+  </style>
+</head>
+<body>
+
+<h1>🔐 Enter PIN to Access Dashboard</h1>
+<input id="pin" type="password" maxlength="6" placeholder="Enter 6-digit PIN">
+<button onclick="checkPin()">Login</button>
+
+<div id="content" style="display:none;">
+  <h2>🤖 AI Crypto Bot Dashboard</h2>
+
+  <div class="card">
+    <p id="status">Status: ...</p>
+    <p id="profit">Profit: ...</p>
+    <p id="next_update">Next Update: ...</p>
+  </div>
+
+  <div class="card">
+    <h3>📜 Activity Logs</h3>
+    <div id="logs"></div>
+  </div>
+</div>
+
+<script>
+async function checkPin() {
+  const pin = document.getElementById('pin').value;
+  const res = await fetch('/verify_pin', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({pin})
+  });
+  const data = await res.json();
+
+  if (data.access) {
+    document.querySelector('h1').style.display = 'none';
+    document.getElementById('pin').style.display = 'none';
+    document.querySelector('button').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+    loadStatus();
+    loadLogs();
+    setInterval(loadStatus, 30000); // auto-refresh every 30s
+  } else {
+    alert("❌ Wrong PIN!");
+  }
+}
+
+async function loadStatus() {
+  const res = await fetch('/status');
+  const data = await res.json();
+  document.getElementById('status').textContent = "Status: " + data.bot;
+  document.getElementById('profit').textContent = "Profit: " + data.profit + "%";
+  document.getElementById('next_update').textContent = "Next Update: " + data.next_update;
+}
+
+async function loadLogs() {
+  const res = await fetch('/logs');
+  const data = await res.json();
+  document.getElementById('logs').innerHTML = data.logs.join('<br>');
+}
+</script>
+
+</body>
+</html>
